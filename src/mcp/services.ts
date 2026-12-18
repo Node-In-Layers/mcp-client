@@ -1,6 +1,7 @@
 import { v4 as uuidv4 } from 'uuid'
 import {
   AnnotatedFunctionProps,
+  ConfigWith,
   CrossLayerProps,
   ServicesContext,
   createErrorObject,
@@ -9,17 +10,16 @@ import {
   memoizeValueSync,
   XOR,
 } from '@node-in-layers/core'
+// eslint-disable-next-line import/no-unresolved -- MCP SDK subpath exports
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
+// eslint-disable-next-line import/no-unresolved -- MCP SDK subpath exports
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
+// eslint-disable-next-line import/no-unresolved -- MCP SDK subpath exports
 import { Transport } from '@modelcontextprotocol/sdk/shared/transport.js'
 import axios from 'axios'
 import { JsonAble, JsonObj } from 'functional-models'
-import {
-  ClientConfig,
-  McpClientNamespace,
-  HttpConnection,
-  CliConnection,
-} from '../types.js'
+import type { ClientConfig } from '../client/types.js'
+import { McpClientNamespace, HttpConnection, CliConnection } from '../types.js'
 import { createOAuth2Manager } from '../common/oauth2.js'
 import { McpAuthResolutionResult } from '../common/types.js'
 
@@ -69,7 +69,7 @@ export const createHttpTransport = async (
 }
 
 export const createMcpServices = (
-  context: ServicesContext<ClientConfig, object>,
+  context: ServicesContext<ConfigWith<[ClientConfig]>, object>,
   deps?: _CreateServicesDeps
 ) => {
   // eslint-disable-next-line functional/no-let
@@ -211,7 +211,6 @@ export const createMcpServices = (
       context.config[McpClientNamespace.client].mcp.connection,
       auth
     )
-    // eslint-disable-next-line require-atomic-updates
     mcpClient = createClient({
       name: context.config.systemName,
       version: context.config[McpClientNamespace.client].version || '1.0.0',
@@ -354,7 +353,9 @@ export const createMcpServices = (
   }
 }
 
-const create = (context: ServicesContext<ClientConfig, object>) => {
+const create = (
+  context: ServicesContext<ConfigWith<[ClientConfig]>, object>
+) => {
   return createMcpServices(context, {
     createTransport: async (connection, auth) =>
       createHttpTransport(connection as HttpConnection, auth),

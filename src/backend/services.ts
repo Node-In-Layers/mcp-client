@@ -1,6 +1,8 @@
+// eslint-disable-next-line import/no-unresolved -- MCP SDK subpath exports
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
-import { ServicesContext, XOR } from '@node-in-layers/core'
-import { ClientConfig, HttpConnection, CliConnection } from '../types.js'
+import { ConfigWith, ServicesContext, XOR } from '@node-in-layers/core'
+import type { ClientConfig } from '../client/types.js'
+import { HttpConnection, CliConnection } from '../types.js'
 import { createHttpTransport, createMcpServices } from '../mcp/services.js'
 
 export const createTransport = async (
@@ -29,7 +31,9 @@ export const createTransport = async (
   )
 }
 
-const create = (context: ServicesContext<ClientConfig, object>) => {
+const create = (
+  context: ServicesContext<ConfigWith<[ClientConfig]>, object>
+) => {
   return createMcpServices(context, { createTransport })
 }
 

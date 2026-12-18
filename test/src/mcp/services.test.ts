@@ -1,9 +1,10 @@
 import { assert } from 'chai'
 import sinon from 'sinon'
-import { ServicesContext } from '@node-in-layers/core'
+import { ConfigWith, ServicesContext } from '@node-in-layers/core'
 import { Transport } from '@modelcontextprotocol/sdk/shared/transport.js'
 import { createMcpServices } from '../../../src/mcp/services.ts'
-import { ClientConfig, McpClientNamespace } from '../../../src/types.ts'
+import type { ClientConfig } from '../../../src/client/types.ts'
+import { McpClientNamespace } from '../../../src/types.ts'
 
 const _createContext = (args?: {
   authAdapter?: ClientConfig[typeof McpClientNamespace.client]['authAdapter']
@@ -47,7 +48,7 @@ const _createContext = (args?: {
           error: () => undefined,
         }),
       },
-    } as unknown as ServicesContext<ClientConfig, object>,
+    } as unknown as ServicesContext<ConfigWith<[ClientConfig]>, object>,
     getServices,
     getAuth,
   }
