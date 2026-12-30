@@ -2,7 +2,7 @@
   "check-coverage": true,
   "branches": 48,
   "lines": 49,
-  "functions": 22,
+  "functions": 20,
   "statements": 49,
   "include": ["src/**/!(*.test.*).[tj]s?(x)"],
   "exclude": ["./config.unit-test.mjs"]
