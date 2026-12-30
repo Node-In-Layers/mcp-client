@@ -1,5 +1,8 @@
 # MCP Client - Helpful tools for making mcp clients.
 
+![Unit Tests](https://github.com/Node-In-Layers/mcp-client/actions/workflows/ut.yml/badge.svg?branch=main)
+[![Coverage Status](https://coveralls.io/repos/github/Node-In-Layers/mcp-client/badge.svg?branch=main)](https://coveralls.io/github/Node-In-Layers/mcp-client?branch=main)
+
 This library exists for helping to make simple mcp clients using node-in-layer systems.
 
 ## How To Use
