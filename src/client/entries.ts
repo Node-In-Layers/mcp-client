@@ -40,5 +40,9 @@ export const createClient = async <T extends Record<string, any>>(
     config: theConfig,
   })
   // @ts-ignore
-  return system.features as Client<T>
+  return {
+    ...system.features,
+    disconnect: system.dispose,
+    dispose: system.dispose,
+  } as Client<T>
 }

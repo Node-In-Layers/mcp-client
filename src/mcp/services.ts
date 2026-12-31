@@ -3,6 +3,7 @@ import {
   AnnotatedFunctionProps,
   ConfigWith,
   CrossLayerProps,
+  DisposableLayer,
   ServicesContext,
   createErrorObject,
   LogLevelNames,
@@ -249,6 +250,47 @@ export const createMcpServices = (
     }
   }
 
+  async function callTool(
+    params: {
+      name: string
+      arguments?: Record<string, unknown>
+      [key: string]: unknown
+    },
+    crossLayerProps?: CrossLayerProps
+  ) {
+    const log = context.log.getInnerLogger('executeTool', crossLayerProps)
+    await ensureConnected(crossLayerProps)
+    if (!mcpClient) {
+      throw new Error('MCP client is not connected (unexpected)')
+    }
+
+    const callToolProps = {
+      ...params,
+      id: (params.id as string | undefined) || uuidv4(),
+    }
+
+    log[
+      context.config[McpClientNamespace.client].logging?.requestLevel ||
+        LogLevelNames.info
+    ]('MCP client request', {
+      tool: params.name,
+      method: 'POST',
+      body: callToolProps,
+    })
+
+    return mcpClient.callTool(callToolProps).catch(e => {
+      const error = createErrorObject('MCP call failed', e)
+      log[
+        context.config[McpClientNamespace.client].logging?.errorLevel ||
+          LogLevelNames.error
+      ]('MCP client error', {
+        tool: params.name,
+        error: error,
+      })
+      throw e
+    })
+  }
+
   /**
    * Execute an MCP tool call, handling authentication and connection lifecycle.
    * @param toolName The name of the tool to execute
@@ -259,39 +301,15 @@ export const createMcpServices = (
     TInput extends Record<string, JsonAble>,
   >(toolName: string, input: TInput, crossLayerProps?: CrossLayerProps) {
     const log = context.log.getInnerLogger('executeTool', crossLayerProps)
-    const id = uuidv4()
-    await ensureConnected(crossLayerProps)
-    if (!mcpClient) {
-      throw new Error('MCP client is not connected (unexpected)')
-    }
-
-    const callToolProps = {
-      id: id,
-      name: toolName,
-      input,
-      arguments: input,
-    }
-
-    log[
-      context.config[McpClientNamespace.client].logging?.requestLevel ||
-        LogLevelNames.info
-    ]('MCP client request', {
-      tool: toolName,
-      method: 'POST',
-      body: callToolProps,
-    })
-
-    const response = await mcpClient.callTool(callToolProps).catch(e => {
-      const error = createErrorObject('MCP call failed', e)
-      log[
-        context.config[McpClientNamespace.client].logging?.errorLevel ||
-          LogLevelNames.error
-      ]('MCP client error', {
-        tool: toolName,
-        error: error,
-      })
-      throw e
-    })
+    const response = await callTool(
+      {
+        id: uuidv4(),
+        name: toolName,
+        input,
+        arguments: input,
+      },
+      crossLayerProps
+    )
     // @ts-ignore
     const actualData = JSON.parse(response.content[0].text)
 
@@ -346,11 +364,19 @@ export const createMcpServices = (
   }
 
   return {
+    callTool,
     executeTool,
     disconnect,
+    dispose: disconnect,
     executeMcpFeature,
     createMcpFeature,
-  }
+  } as DisposableLayer<{
+    callTool: typeof callTool
+    executeTool: typeof executeTool
+    disconnect: typeof disconnect
+    executeMcpFeature: typeof executeMcpFeature
+    createMcpFeature: typeof createMcpFeature
+  }>
 }
 
 const create = (

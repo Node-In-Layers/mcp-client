@@ -161,5 +161,39 @@ describe('/src/mcp/services.ts', () => {
       assert.equal(transportStub.firstCall.args[1].key, 'system-token')
       assert.equal(setup.getServices.callCount, 0)
     })
+
+    it('should expose raw callTool and close client on dispose()', async () => {
+      const setup = _createContext({
+        credentialsKey: 'system-token',
+      })
+      const transportStub = sinon.stub().resolves({} as Transport)
+      const close = sinon.stub().resolves(undefined)
+      const callTool = sinon
+        .stub()
+        .resolves({ content: [{ text: '{"id":"1","name":"Alice"}' }] })
+      const services = createMcpServices(setup.context, {
+        createTransport: transportStub,
+        createClient: sinon.stub().returns({
+          connect: sinon.stub().resolves(undefined),
+          close,
+          callTool,
+        } as any),
+      })
+
+      const rawResult = await services.callTool({
+        name: 'model_retrieve',
+        arguments: { id: '1', modelType: 'app/Users' },
+      })
+
+      assert.deepEqual(rawResult, {
+        content: [{ text: '{"id":"1","name":"Alice"}' }],
+      })
+      assert.equal(callTool.callCount, 1)
+
+      await services.dispose!()
+      await services.dispose!()
+
+      assert.equal(close.callCount, 1)
+    })
   })
 })

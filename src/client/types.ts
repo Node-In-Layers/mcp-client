@@ -14,6 +14,7 @@ export type ClientFeatures<T extends Record<string, any>> = T
 export type Client<T extends Record<string, any>> = ClientFeatures<T> & {
   connect: () => Promise<void>
   disconnect: () => Promise<void>
+  dispose: () => Promise<void>
 }
 
 export type McpConnectionConfig = Readonly<{

@@ -5,6 +5,7 @@ import {
   NilFunctionReturn,
 } from '@node-in-layers/core'
 import type { JsonAble, JsonObj } from 'functional-models'
+import type { McpClientLike } from 'functional-models-orm-mcp'
 
 export enum HttpMethod {
   get = 'get',
@@ -47,6 +48,7 @@ export type McpExternalAuthFeatures = Readonly<{
 }>
 
 export type McpServices = Readonly<{
+  callTool: McpClientLike['callTool']
   disconnect: () => Promise<void>
   executeMcpFeature: <TInput extends JsonObj, TOutput extends JsonObj | void>(
     annotationProps: AnnotatedFunctionProps<TInput, TOutput>,
